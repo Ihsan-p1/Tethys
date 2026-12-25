@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="412" viewBox="0 0 860 412" role="img" aria-label="Paired ViZDoom evaluation comparing PPO, scripted floor, GameScaling-0.8B, and random">
+  <title>Paired ViZDoom evaluation comparing PPO, scripted floor, GameScaling-0.8B, and random</title>
+  <rect x="0.5" y="0.5" width="859" height="411" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="28" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Paired ViZDoom evaluation on identical upstream seeds (shared 0-9 kill scale)</text>
+  <text x="28" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Time-paused pdq protocol (capped at 350 steps, 3 episodes/map) | RTX 3050 6 GB Laptop</text>
+  <rect x="24" y="78" width="400" height="292" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="40" y="104" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">defend_the_center (4 agents)</text>
+  <text x="40" y="122" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">Seeds: 20261730, 20269649, 20277568 (mean kills)</text>
+  <line x1="188.0" y1="136" x2="188.0" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="188.0" y="355" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">0</text>
+  <line x1="245.0" y1="136" x2="245.0" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="245.0" y="355" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">3</text>
+  <line x1="302.0" y1="136" x2="302.0" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="302.0" y="355" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">6</text>
+  <line x1="359.0" y1="136" x2="359.0" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="359.0" y="355" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">9</text>
+  <text x="40" y="159" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">PPO CNN (1.69M)</text>
+  <text x="40" y="174" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">1.2 ms/step | eps: 9/5/9</text>
+  <rect x="188" y="148" width="145.7" height="22" rx="4" fill="#0d9488"/>
+  <text x="341.7" y="163" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">7.67</text>
+  <text x="40" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">spin_and_fire</text>
+  <text x="40" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">&lt;0.1 ms/step | eps: 2/5/3</text>
+  <rect x="188" y="197" width="63.3" height="22" rx="4" fill="#d97706"/>
+  <text x="259.3" y="212" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">3.33</text>
+  <text x="40" y="257" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">GameScaling-0.8B Q4</text>
+  <text x="40" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">748.6 ms/step | eps: 3/1/5</text>
+  <rect x="188" y="246" width="57.0" height="22" rx="4" fill="#2563eb"/>
+  <text x="253.0" y="261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">3.00</text>
+  <text x="40" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">random_discrete</text>
+  <text x="40" y="321" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">0.1 ms/step | eps: 3/0/4</text>
+  <rect x="188" y="295" width="44.3" height="22" rx="4" fill="#64748b"/>
+  <text x="240.3" y="310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">2.33</text>
+  <rect x="436" y="78" width="400" height="292" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="452" y="104" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">battle1 (3 agents, PPO not yet trained)</text>
+  <text x="452" y="122" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">Seeds: 20261052, 20268971, 20276890 (mean kills)</text>
+  <line x1="600.0" y1="136" x2="600.0" y2="294" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="600.0" y="308" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">0</text>
+  <line x1="657.0" y1="136" x2="657.0" y2="294" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="657.0" y="308" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">3</text>
+  <line x1="714.0" y1="136" x2="714.0" y2="294" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="714.0" y="308" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">6</text>
+  <line x1="771.0" y1="136" x2="771.0" y2="294" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="771.0" y="308" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">9</text>
+  <text x="452" y="159" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">spin_and_fire</text>
+  <text x="452" y="174" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">eps: 5/1/6 | 165.7 steps</text>
+  <rect x="600" y="148" width="76.0" height="22" rx="4" fill="#d97706"/>
+  <text x="684.0" y="163" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">4.00</text>
+  <text x="452" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">random_discrete</text>
+  <text x="452" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">eps: 0/0/2 | 94.0 steps</text>
+  <rect x="600" y="197" width="12.7" height="22" rx="4" fill="#64748b"/>
+  <text x="620.7" y="212" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">0.67</text>
+  <text x="452" y="257" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">GameScaling-0.8B Q4</text>
+  <text x="452" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">eps: 1/0/0 | 274.7 steps</text>
+  <rect x="600" y="246" width="6.3" height="22" rx="4" fill="#2563eb"/>
+  <text x="614.3" y="261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">0.33</text>
+  <rect x="452" y="318" width="368" height="40" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="464" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e40af">battle1 failure mode: VLM survived 274.7 steps/ep,</text>
+  <text x="464" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1e40af">but attacked on only 1.0 step/ep (0.33 kills).</text>
+  <text x="28" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">Source: results/defend_4agents_paired_eval.json &amp; results/full_350_paired_eval.json | 1,123 VLM steps across 6 episodes</text>
+</svg>

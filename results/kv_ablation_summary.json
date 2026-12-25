@@ -1,0 +1,54 @@
+[
+  {
+    "label": "h5_evict1",
+    "history_len": 5,
+    "evict_chunk": 1,
+    "score": 0.0,
+    "steps": 25,
+    "unparsed": 0,
+    "mean_ms": 1919.7,
+    "p50_ms": 2297.8,
+    "p90_ms": 2378.0,
+    "steady_mean_ms": 2238.2,
+    "wall_s": 51.0
+  },
+  {
+    "label": "h5_evict4",
+    "history_len": 5,
+    "evict_chunk": 4,
+    "score": 0.0,
+    "steps": 25,
+    "unparsed": 0,
+    "mean_ms": 775.3,
+    "p50_ms": 669.6,
+    "p90_ms": 1287.9,
+    "steady_mean_ms": 818.2,
+    "wall_s": 22.2
+  },
+  {
+    "label": "h5_evict5",
+    "history_len": 5,
+    "evict_chunk": 5,
+    "score": 0.0,
+    "steps": 25,
+    "unparsed": 0,
+    "mean_ms": 687.2,
+    "p50_ms": 654.2,
+    "p90_ms": 936.2,
+    "steady_mean_ms": 707.8,
+    "wall_s": 20.1
+  },
+  {
+    "label": "h3_evict3",
+    "history_len": 3,
+    "evict_chunk": 3,
+    "score": 0.0,
+    "steps": 25,
+    "unparsed": 0,
+    "mean_ms": 689.4,
+    "p50_ms": 622.9,
+    "p90_ms": 927.7,
+    "steady_mean_ms": 697.0,
+    "wall_s": 20.1
+  }
+]

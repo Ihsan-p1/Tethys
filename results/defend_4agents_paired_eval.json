@@ -1,0 +1,167 @@
+[
+  {
+    "agent": "random_discrete",
+    "game": "defend_the_center",
+    "episode": 0,
+    "seed": 20261730,
+    "score": 3.0,
+    "steps": 146,
+    "attack_steps": 69,
+    "wall_s": 13.688,
+    "mean_latency_ms": 0.382
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "defend_the_center",
+    "episode": 0,
+    "seed": 20261730,
+    "score": 2.0,
+    "steps": 73,
+    "attack_steps": 73,
+    "wall_s": 6.931,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "ppo",
+    "game": "defend_the_center",
+    "episode": 0,
+    "seed": 20261730,
+    "score": 9.0,
+    "steps": 141,
+    "attack_steps": 141,
+    "wall_s": 13.213,
+    "mean_latency_ms": 1.377
+  },
+  {
+    "agent": "random_discrete",
+    "game": "defend_the_center",
+    "episode": 1,
+    "seed": 20269649,
+    "score": 0.0,
+    "steps": 83,
+    "attack_steps": 49,
+    "wall_s": 7.711,
+    "mean_latency_ms": 0.031
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "defend_the_center",
+    "episode": 1,
+    "seed": 20269649,
+    "score": 5.0,
+    "steps": 91,
+    "attack_steps": 91,
+    "wall_s": 8.635,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "ppo",
+    "game": "defend_the_center",
+    "episode": 1,
+    "seed": 20269649,
+    "score": 5.0,
+    "steps": 89,
+    "attack_steps": 89,
+    "wall_s": 8.369,
+    "mean_latency_ms": 1.125
+  },
+  {
+    "agent": "random_discrete",
+    "game": "defend_the_center",
+    "episode": 2,
+    "seed": 20277568,
+    "score": 4.0,
+    "steps": 104,
+    "attack_steps": 64,
+    "wall_s": 9.705,
+    "mean_latency_ms": 0.031
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "defend_the_center",
+    "episode": 2,
+    "seed": 20277568,
+    "score": 3.0,
+    "steps": 80,
+    "attack_steps": 80,
+    "wall_s": 7.622,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "ppo",
+    "game": "defend_the_center",
+    "episode": 2,
+    "seed": 20277568,
+    "score": 9.0,
+    "steps": 139,
+    "attack_steps": 139,
+    "wall_s": 13.038,
+    "mean_latency_ms": 1.163
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "battle1",
+    "episode": 0,
+    "seed": 20261052,
+    "score": 1.0,
+    "steps": 350,
+    "attack_steps": 2,
+    "wall_s": 302.8,
+    "mean_latency_ms": 756.6
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "battle1",
+    "episode": 1,
+    "seed": 20268971,
+    "score": 0.0,
+    "steps": 350,
+    "attack_steps": 0,
+    "wall_s": 303.3,
+    "mean_latency_ms": 756.5
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "battle1",
+    "episode": 2,
+    "seed": 20276890,
+    "score": 0.0,
+    "steps": 124,
+    "attack_steps": 1,
+    "wall_s": 108.0,
+    "mean_latency_ms": 761.9
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "defend_the_center",
+    "episode": 0,
+    "seed": 20261730,
+    "score": 3.0,
+    "steps": 88,
+    "attack_steps": 32,
+    "wall_s": 74.6,
+    "mean_latency_ms": 736.8
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "defend_the_center",
+    "episode": 1,
+    "seed": 20269649,
+    "score": 1.0,
+    "steps": 70,
+    "attack_steps": 11,
+    "wall_s": 60.1,
+    "mean_latency_ms": 751.4
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "defend_the_center",
+    "episode": 2,
+    "seed": 20277568,
+    "score": 5.0,
+    "steps": 141,
+    "attack_steps": 91,
+    "wall_s": 122.4,
+    "mean_latency_ms": 757.7
+  }
+]

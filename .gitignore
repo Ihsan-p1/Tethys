@@ -1,0 +1,28 @@
+# Environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# External binaries, model weights, upstream clone, and raw run logs
+bin/
+downloads/
+models/
+upstream/
+runs/
+*.log
+*.gguf
+*.pt
+*.pth
+*.mp4
+
+# Local agent notes and scratch files
+CLAUDE.md
+docs/handoff.md
+.audit/
+.env

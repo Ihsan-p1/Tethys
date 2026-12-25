@@ -1,0 +1,200 @@
+[
+  {
+    "agent": "random_discrete",
+    "game": "defend_the_center",
+    "episode": 0,
+    "seed": 20261730,
+    "score": 3.0,
+    "steps": 146,
+    "attack_steps": 69,
+    "wall_s": 13.664,
+    "mean_latency_ms": 0.034
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "defend_the_center",
+    "episode": 0,
+    "seed": 20261730,
+    "score": 2.0,
+    "steps": 73,
+    "attack_steps": 73,
+    "wall_s": 6.903,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "random_discrete",
+    "game": "defend_the_center",
+    "episode": 1,
+    "seed": 20269649,
+    "score": 0.0,
+    "steps": 83,
+    "attack_steps": 49,
+    "wall_s": 7.721,
+    "mean_latency_ms": 0.032
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "defend_the_center",
+    "episode": 1,
+    "seed": 20269649,
+    "score": 5.0,
+    "steps": 91,
+    "attack_steps": 91,
+    "wall_s": 8.677,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "random_discrete",
+    "game": "defend_the_center",
+    "episode": 2,
+    "seed": 20277568,
+    "score": 4.0,
+    "steps": 104,
+    "attack_steps": 64,
+    "wall_s": 9.688,
+    "mean_latency_ms": 0.034
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "defend_the_center",
+    "episode": 2,
+    "seed": 20277568,
+    "score": 3.0,
+    "steps": 80,
+    "attack_steps": 80,
+    "wall_s": 7.579,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "random_discrete",
+    "game": "battle1",
+    "episode": 0,
+    "seed": 20261052,
+    "score": 0.0,
+    "steps": 66,
+    "attack_steps": 32,
+    "wall_s": 6.119,
+    "mean_latency_ms": 0.033
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "battle1",
+    "episode": 0,
+    "seed": 20261052,
+    "score": 5.0,
+    "steps": 143,
+    "attack_steps": 143,
+    "wall_s": 13.49,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "random_discrete",
+    "game": "battle1",
+    "episode": 1,
+    "seed": 20268971,
+    "score": 0.0,
+    "steps": 110,
+    "attack_steps": 53,
+    "wall_s": 10.214,
+    "mean_latency_ms": 0.036
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "battle1",
+    "episode": 1,
+    "seed": 20268971,
+    "score": 1.0,
+    "steps": 207,
+    "attack_steps": 207,
+    "wall_s": 19.498,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "random_discrete",
+    "game": "battle1",
+    "episode": 2,
+    "seed": 20276890,
+    "score": 2.0,
+    "steps": 106,
+    "attack_steps": 64,
+    "wall_s": 9.853,
+    "mean_latency_ms": 0.031
+  },
+  {
+    "agent": "spin_and_fire",
+    "game": "battle1",
+    "episode": 2,
+    "seed": 20276890,
+    "score": 6.0,
+    "steps": 147,
+    "attack_steps": 147,
+    "wall_s": 13.859,
+    "mean_latency_ms": 0.0
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "battle1",
+    "episode": 0,
+    "seed": 20261052,
+    "score": 1.0,
+    "steps": 350,
+    "attack_steps": 2,
+    "wall_s": 302.8,
+    "mean_latency_ms": 756.6
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "battle1",
+    "episode": 1,
+    "seed": 20268971,
+    "score": 0.0,
+    "steps": 350,
+    "attack_steps": 0,
+    "wall_s": 303.3,
+    "mean_latency_ms": 756.5
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "battle1",
+    "episode": 2,
+    "seed": 20276890,
+    "score": 0.0,
+    "steps": 124,
+    "attack_steps": 1,
+    "wall_s": 108.0,
+    "mean_latency_ms": 761.9
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "defend_the_center",
+    "episode": 0,
+    "seed": 20261730,
+    "score": 3.0,
+    "steps": 88,
+    "attack_steps": 32,
+    "wall_s": 74.6,
+    "mean_latency_ms": 736.8
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "defend_the_center",
+    "episode": 1,
+    "seed": 20269649,
+    "score": 1.0,
+    "steps": 70,
+    "attack_steps": 11,
+    "wall_s": 60.1,
+    "mean_latency_ms": 751.4
+  },
+  {
+    "agent": "gamescaling_08b_q4_h5_e5",
+    "game": "defend_the_center",
+    "episode": 2,
+    "seed": 20277568,
+    "score": 5.0,
+    "steps": 141,
+    "attack_steps": 91,
+    "wall_s": 122.4,
+    "mean_latency_ms": 757.7
+  }
+]

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="340" viewBox="0 0 860 340" role="img" aria-label="KV-cache chunked eviction latency ablation on RTX 3050 6 GB">
+  <title>KV-cache chunked eviction latency ablation on RTX 3050 6 GB</title>
+  <rect x="0.5" y="0.5" width="859" height="339" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="28" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Chunked KV-cache eviction cuts steady-state latency by 3.16x</text>
+  <text x="28" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Steady-state mean (steps 6-25, 1 run/config) | defend_the_center:0 | RTX 3050 6 GB | GameScaling-0.8B-S3 Q4_K_M | 0/25 unparsed</text>
+  <line x1="272.0" y1="82" x2="272.0" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="272.0" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">0 ms</text>
+  <line x1="360.8" y1="82" x2="360.8" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="360.8" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">600 ms</text>
+  <line x1="449.5" y1="82" x2="449.5" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="449.5" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">1,200 ms</text>
+  <line x1="538.2" y1="82" x2="538.2" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="538.2" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">1,800 ms</text>
+  <line x1="627.0" y1="82" x2="627.0" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="627.0" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">2,400 ms</text>
+  <text x="28" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1e293b">history=5, evict=1 (upstream default)</text>
+  <text x="28" y="128" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">32,225 tok / 5 steps (server log)</text>
+  <rect x="272" y="100" width="331.1" height="24" rx="5" fill="#64748b"/>
+  <text x="613.1" y="117" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">2,238.2 ms <tspan font-weight="500" fill="#475569">(1.00x)</tspan></text>
+  <text x="28" y="158" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1e293b">history=5, evict=4</text>
+  <text x="28" y="174" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">p50 669.6 ms | p90 1,287.9 ms</text>
+  <rect x="272" y="146" width="121.0" height="24" rx="5" fill="#2563eb"/>
+  <text x="403.0" y="163" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">818.2 ms <tspan font-weight="500" fill="#475569">(2.74x faster)</tspan></text>
+  <text x="28" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1e293b">history=5, evict=5 (open PR #10)</text>
+  <text x="28" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">6,313 tok / 5 steps (5.1x less)</text>
+  <rect x="272" y="192" width="104.7" height="24" rx="5" fill="#0d9488"/>
+  <text x="386.7" y="209" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">707.8 ms <tspan font-weight="500" fill="#475569">(3.16x faster)</tspan></text>
+  <text x="28" y="250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1e293b">history=3, evict=3</text>
+  <text x="28" y="266" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">shorter 3-turn history window</text>
+  <rect x="272" y="238" width="103.1" height="24" rx="5" fill="#0284c7"/>
+  <text x="385.1" y="255" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">697.0 ms <tspan font-weight="500" fill="#475569">(3.21x faster)</tspan></text>
+  <text x="28" y="324" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#64748b">Source: results/kv_ablation_summary.json | Peak VRAM (nvidia-smi): 1,428 / 6,144 MiB | llama.cpp CUDA 12.4 (--api-flavor openai)</text>
+</svg>
