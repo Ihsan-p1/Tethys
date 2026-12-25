@@ -4,7 +4,7 @@ Evicting chat history in chunks cut `llama.cpp` step latency from **2,238.2 ms t
 
 ![Chunked KV-cache eviction latency ablation on RTX 3050 6 GB](assets/kv_cache_ablation.svg)
 
-On `defend_the_center` (3 held-out seeds), `GameScaling-0.8B-S3` (Q4_K_M) scored 3.00 kills, below a scripted `spin_and_fire` bot at 3.33, while a PPO CNN trained locally on that single map scored 7.67.
+In paired ViZDoom runs, `GameScaling-0.8B-S3` (Q4_K_M) scored fewer kills than a scripted `spin_and_fire` bot on both maps tested. A small PPO CNN trained locally beat both on `defend_the_center` and got no kills on `battle1`.
 
 ## Chunked KV-cache eviction cuts step latency from 2,238.2 ms to 707.8 ms
 
@@ -21,7 +21,7 @@ Measured on RTX 3050 6 GB (`defend_the_center:0`, 1 run of 25 steps per config, 
 
 I kept `h5_evict5` over `h3_evict3` because it preserves upstream's full 5-turn history window for nearly the same latency. Two caveats apply: 707.8 ms is still slower than the 200 ms action chunk, so this works only in time-paused evaluation (`pdq`: pause the game, decide, execute one 6-tic chunk), and full-episode score under `evict=5` vs `evict=1` was not compared. Dropping vLLM-only assistant `<think>` prefill via `--api-flavor openai` raised smoke parse rate from 0/3 to 15/15 and held 1,123/1,123 parsed steps (0 errors) across 6 episodes capped at 350 steps ([results/kv_ablation_summary.json](results/kv_ablation_summary.json)).
 
-## Local PPO scores 7.67 vs 3.33 scripted and 3.00 for GameScaling-0.8B
+## PPO scores 7.67 kills on `defend_the_center` and 0.00 on `battle1`
 
 All four agents ran through upstream `VizDoomEnv` under the same time-paused `pdq` protocol and identical deterministic seeds.
 
@@ -36,11 +36,15 @@ All four agents ran through upstream `VizDoomEnv` under the same time-paused `pd
 | `gamescaling_08b_q4_h5_e5` (`temp=1.0`) | ~800M (Q4_K_M) | 3.00 (3 / 1 / 5) | 99.7 | 44.7 | 748.6 ms/step |
 | `random_discrete` (9 discrete actions) | 0 | 2.33 (3 / 0 / 4) | 111.0 | 60.7 | 0.1 ms/step |
 
-On `battle1` (held-out seeds `20261052`, `20268971`, `20276890`, PPO not yet trained), `spin_and_fire` averaged 4.00 kills (`5/1/6`), `random_discrete` averaged 0.67 (`0/0/2`), and `GameScaling-0.8B-S3` averaged 0.33 (`1/0/0`, 758.3 ms/step). The VLM survived 274.7 steps per episode (reaching the 350-step cap on two of three seeds) but pressed attack on only 1.0 step per episode. Raw logs live in [results/defend_4agents_paired_eval.json](results/defend_4agents_paired_eval.json), [results/full_350_paired_eval.json](results/full_350_paired_eval.json), and [results/ppo_defend_8k_train_log.jsonl](results/ppo_defend_8k_train_log.jsonl).
+On `battle1` (held-out seeds `20261052`, `20268971`, `20276890`), `spin_and_fire` averaged 4.00 kills (`5/1/6`), `random_discrete` 0.67 (`0/0/2`), `GameScaling-0.8B-S3` 0.33 (`1/0/0`, 758.3 ms/step) and PPO 0.00 (`0/0/0`, 3.6 ms/step). The VLM survived 274.7 steps per episode (reaching the 350-step cap on two of three seeds) but pressed attack on only 1.0 step per episode.
+
+I expected 8,192 PPO steps to work on `battle1` as they did on `defend_the_center`. They did not. With sampled actions, the training 10-episode mean return peaked at 5.8 (update 37, entropy 1.39) and ended at 3.0, after 59 episodes in 990.8 s (16m 31s). The best checkpoint, evaluated with greedy `argmax`, attacked on every step (69.7 of 69.7 per episode) and killed nothing. I have not tested why.
+
+Raw logs: [defend evaluation](results/defend_4agents_paired_eval.json), [battle1 evaluation](results/battle1_4agents_paired_eval.json), [350-step run](results/full_350_paired_eval.json), [defend PPO training](results/ppo_defend_8k_train_log.jsonl), [battle1 PPO training](results/ppo_battle1_8k_train_log.jsonl).
 
 ## Limits of this comparison
 
-- `ActorCriticCNN` (1,689,258 parameters, 4 stacked 84x84 grayscale frames, 9 discrete actions) presses attack on every step (123.0/123.0) and was trained only on `defend_the_center`, where rolling 10-episode return rose from 1.0 to 6.9 over 8,192 steps (~10.3 steps/s, bounded by ViZDoom's CPU renderer). `GameScaling-0.8B-S3` was evaluated without map-specific fine-tuning from raw RGB frames and text prompts.
+- `ActorCriticCNN` (1,689,258 parameters, 4 stacked 84x84 grayscale frames, 9 discrete actions) is trained separately per map. On `defend_the_center` it presses attack on every step (123.0/123.0), and its rolling 10-episode return rose from 1.0 to 6.9 over 8,192 steps (~10.3 steps/s, bounded by ViZDoom's CPU renderer). `GameScaling-0.8B-S3` was evaluated without map-specific fine-tuning from raw RGB frames and text prompts.
 - `GameScaling-0.8B-S3` ran at Q4_K_M quantization with `temperature=1.0` over 3 seeds per map (individual `defend_the_center` episodes ranged from 1 to 5 kills), not BF16 vLLM over the full upstream suite.
 - The VLM script rendered ViZDoom at 1280x720 (resized to 854x480 for the model), while `TethysDoomEnv` and `spin_and_fire` rendered at 640x480 before PPO's 84x84 grayscale downsampling.
 
@@ -59,11 +63,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -W error -m unittest discover -s tests -v
 ```
 
-Train PPO on `defend_the_center`, run the 3-agent local evaluation (add `--gamescaling-runs <dir>` to merge VLM runs), or run the KV-cache ablation (requires `bin/llama-server.exe` and GGUF weights under `models/`):
+Train PPO on each map, run the 3-agent local evaluation (add `--gamescaling-runs <dir>` to merge VLM runs), or run the KV-cache ablation (requires `bin/llama-server.exe` and GGUF weights under `models/`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m tethys.ppo --game defend_the_center --total-timesteps 8192 --output-dir runs/ppo_defend_8k --device cuda
 .\.venv\Scripts\python.exe -m tethys.eval_all --games defend_the_center --episodes 3 --ppo-checkpoint runs/ppo_defend_8k/best_model.pt --out-json runs/paired_3agents.json
+.\.venv\Scripts\python.exe -m tethys.ppo --game battle1 --total-timesteps 8192 --output-dir runs/ppo_battle1_8k --device cuda
+.\.venv\Scripts\python.exe -m tethys.eval_all --games battle1 --episodes 3 --ppo-checkpoint runs/ppo_battle1_8k/best_model.pt --out-json runs/paired_battle1.json
 .\.venv\Scripts\python.exe scripts/bench_kv_and_full_ep.py --mode ablation
 .\.venv\Scripts\python.exe scripts/generate_charts.py  # regenerates assets/*.svg from committed results/*.json
 ```

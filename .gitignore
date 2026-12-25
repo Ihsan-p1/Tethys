@@ -20,6 +20,7 @@ runs/
 *.pt
 *.pth
 *.mp4
+_vizdoom.ini
 
 # Local agent notes and scratch files
 CLAUDE.md
