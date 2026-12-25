@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 import os
 import sys
 from dataclasses import dataclass
+from numbers import Integral
 from pathlib import Path
 from typing import Any
 
@@ -15,11 +17,14 @@ def _resolve_upstream_vizdoom_root() -> Path:
     return base / "evaluation" / "bench_eval" / "vizdoom"
 
 
-UPSTREAM_VIZDOOM_ROOT = _resolve_upstream_vizdoom_root()
-
-
 def _ensure_upstream_path() -> None:
-    root_str = str(_resolve_upstream_vizdoom_root())
+    root = _resolve_upstream_vizdoom_root()
+    if not root.is_dir():
+        raise FileNotFoundError(
+            f"Upstream GameScaling ViZDoom directory not found: {root}. Set GAMESCALING_ROOT "
+            "to a GameScaling clone, or clone it into upstream/."
+        )
+    root_str = str(root)
     if root_str not in sys.path:
         sys.path.insert(0, root_str)
 
@@ -50,7 +55,7 @@ DISCRETE_ACTIONS: tuple[DiscreteAction, ...] = (
 
 def action_to_chunk(action_idx: int) -> Any:
     """Convert a discrete action index into an upstream ViZDoom ActionChunk."""
-    if not isinstance(action_idx, (int,)) or isinstance(action_idx, bool):
+    if not isinstance(action_idx, Integral) or isinstance(action_idx, bool):
         raise ValueError(f"action_idx must be an int, got {type(action_idx).__name__}")
     if action_idx < 0 or action_idx >= len(DISCRETE_ACTIONS):
         raise ValueError(
@@ -62,6 +67,8 @@ def action_to_chunk(action_idx: int) -> Any:
 
 def build_chunk(mouse: tuple[float, float, float], keys: tuple[str, ...]) -> Any:
     """Construct a parsed 6-substep upstream ActionChunk holding `keys` for all 6 tics."""
+    if len(mouse) != 3 or not all(math.isfinite(v) for v in mouse):
+        raise ValueError(f"mouse must be 3 finite values, got {mouse!r}")
     _ensure_upstream_path()
     from vizdoom_arena.action import CHUNK_STEPS, ActionChunk  # noqa: PLC0415
 
@@ -78,8 +85,10 @@ def build_chunk(mouse: tuple[float, float, float], keys: tuple[str, ...]) -> Any
 
 
 def spin_and_fire_action() -> Any:
-    """Scripted floor baseline: steady clockwise turn while firing continuously.
+    """Scripted baseline: clockwise turn (`mouse_x=+180`) while firing continuously.
 
-    Mirrors the scripted floor benchmark noted in upstream `vizdoom_arena/games.py`.
+    A simple floor of our own. The 9.7 score in upstream `vizdoom_arena/games.py`
+    comes from upstream's own spin-and-fire script, which is not shipped, so the
+    two are not comparable.
     """
     return build_chunk((180.0, 0.0, 0.0), ("LB",))

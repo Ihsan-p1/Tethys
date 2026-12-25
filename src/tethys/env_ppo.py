@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import zlib
 from collections import deque
+from numbers import Integral
 from typing import Any
 
 import numpy as np
@@ -21,7 +22,8 @@ def episode_seed(game: str, episode_index: int) -> int:
 
 def preprocess_frame(image: Image.Image, size: tuple[int, int] = (84, 84)) -> np.ndarray:
     """Convert an RGB PIL frame into a grayscale uint8 array of shape (H, W)."""
-    gray = image.convert("L").resize(size, Image.BILINEAR)
+    height, width = size
+    gray = image.convert("L").resize((width, height), Image.BILINEAR)
     return np.asarray(gray, dtype=np.uint8)
 
 
@@ -76,6 +78,8 @@ class TethysDoomEnv:
         resolution: tuple[int, int] = (640, 480),
         _backend: Any | None = None,
     ) -> None:
+        if max_steps is not None and max_steps < 1:
+            raise ValueError(f"max_steps must be >= 1, got {max_steps}")
         self.game = str(game)
         self.frame_size = (int(frame_size[0]), int(frame_size[1]))
         self.num_frames = int(num_frames)
@@ -86,14 +90,14 @@ class TethysDoomEnv:
 
         if _backend is not None:
             self._backend = _backend
-            self.max_steps = int(max_steps or 350)
+            self.max_steps = 350 if max_steps is None else int(max_steps)
         else:
             _ensure_upstream_path()
             from vizdoom_arena.env import VizDoomEnv  # noqa: PLC0415
             from vizdoom_arena.games import get_game  # noqa: PLC0415
 
             spec = get_game(self.game)
-            self.max_steps = int(max_steps or spec.max_steps)
+            self.max_steps = int(spec.max_steps if max_steps is None else max_steps)
             self._backend = VizDoomEnv(
                 spec,
                 resolution=resolution,
@@ -124,6 +128,8 @@ class TethysDoomEnv:
         return None
 
     def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
+        if not isinstance(action, Integral) or isinstance(action, bool):
+            raise ValueError(f"action must be an int, got {type(action).__name__}")
         chunk = action_to_chunk(int(action))
         tel = self._backend.step(chunk)
         self._steps += 1
@@ -153,11 +159,3 @@ class TethysDoomEnv:
     def close(self) -> None:
         if hasattr(self._backend, "close"):
             self._backend.close()
-
-
-def make_ppo_env(
-    game: str = "defend_the_center",
-    max_steps: int | None = None,
-) -> TethysDoomEnv:
-    """Factory used by `tethys.ppo` and `tethys.eval_all`."""
-    return TethysDoomEnv(game=game, max_steps=max_steps)

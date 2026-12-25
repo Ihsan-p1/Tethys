@@ -2,7 +2,7 @@
   <title>KV-cache chunked eviction latency ablation on RTX 3050 6 GB</title>
   <rect x="0.5" y="0.5" width="859" height="339" rx="12" fill="#ffffff" stroke="#d0d7de"/>
   <text x="28" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Chunked KV-cache eviction cuts steady-state latency by 3.16x</text>
-  <text x="28" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Steady-state mean (steps 6-25, 1 run/config) | defend_the_center:0 | RTX 3050 6 GB | GameScaling-0.8B-S3 Q4_K_M | 0/25 unparsed</text>
+  <text x="28" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#475569">Steady-state mean (steps &gt; history, 1 run of 25 steps/config) | defend_the_center:0 | RTX 3050 6 GB | GameScaling-0.8B-S3 Q4_K_M | 0/25 unparsed</text>
   <line x1="272.0" y1="82" x2="272.0" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
   <text x="272.0" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">0 ms</text>
   <line x1="360.8" y1="82" x2="360.8" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>

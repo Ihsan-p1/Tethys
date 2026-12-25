@@ -27,3 +27,8 @@ CLAUDE.md
 docs/handoff.md
 .audit/
 .env
+AGENTS.md
+docs/AUDIT.md
+docs/handoff-archive.md
+docs/superpowers/
+.env.local

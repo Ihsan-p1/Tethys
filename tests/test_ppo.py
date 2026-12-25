@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 import torch
@@ -247,6 +247,11 @@ class TestPPOUpdate(unittest.TestCase):
         advantages = torch.cat([torch.ones(8), -torch.ones(8)])
         returns = torch.cat([torch.full((8,), 2.0), torch.full((8,), -1.0)])
 
+        def prob_action0() -> float:
+            with torch.no_grad():
+                return torch.softmax(model(obs)[0], dim=-1)[:, 0].mean().item()
+
+        before_prob = prob_action0()
         with torch.no_grad():
             _, old_log_probs, _, _ = model.get_action_and_value(obs, actions)
             before_weight = model.actor.weight.clone()
@@ -263,6 +268,34 @@ class TestPPOUpdate(unittest.TestCase):
         with torch.no_grad():
             after_vloss = 0.5 * ((model.get_value(obs) - returns) ** 2).mean().item()
         self.assertLess(after_vloss, before_vloss)
+        self.assertGreater(prob_action0(), before_prob)
+
+    def test_clipped_ratio_gives_no_policy_gradient(self) -> None:
+        torch.manual_seed(2)
+        model = ActorCriticCNN(num_actions=4, in_channels=4)
+        optimizer = torch.optim.SGD(model.parameters(), lr=1.0)
+        obs = torch.randint(0, 255, (1, 4, 84, 84), dtype=torch.uint8)
+        actions = torch.tensor([1])
+        with torch.no_grad():
+            _, new_lp, _, _ = model.get_action_and_value(obs, actions)
+        before = model.actor.weight.detach().clone()
+        cfg = PPOConfig(num_epochs=1, minibatch_size=1, ent_coef=0.0, vf_coef=0.0)
+        # ratio = e^5 with a positive advantage: the clipped branch wins.
+        metrics = ppo_update(model, optimizer, obs, actions, new_lp - 5.0, torch.zeros(1), torch.ones(1), cfg)
+        self.assertAlmostEqual(metrics["policy_loss"], -1.2, places=5)
+        self.assertTrue(torch.equal(before, model.actor.weight))
+
+    def test_2d_inputs_are_rejected(self) -> None:
+        model = ActorCriticCNN(num_actions=4, in_channels=4)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        obs = torch.zeros((4, 4, 84, 84), dtype=torch.uint8)
+        good = [torch.zeros(4, dtype=torch.long), torch.zeros(4), torch.zeros(4), torch.zeros(4)]
+        for i in range(4):
+            for bad in (good[i].reshape(4, 1), good[i][:3]):
+                args = list(good)
+                args[i] = bad
+                with self.assertRaises(ValueError):
+                    ppo_update(model, optimizer, obs, *args, PPOConfig())
 
     def test_minibatch_size_one_has_no_nan(self) -> None:
         torch.manual_seed(1)
@@ -307,6 +340,35 @@ class TestCheckpointing(unittest.TestCase):
                 loaded_logits, loaded_values = loaded_model(sample_obs)
             self.assertTrue(torch.equal(orig_logits, loaded_logits))
             self.assertTrue(torch.equal(orig_values, loaded_values))
+
+    def test_none_metadata_and_unknown_config_key(self) -> None:
+        model = ActorCriticCNN(num_actions=3)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = save_checkpoint(Path(tmp) / "m.pt", model, PPOConfig())
+            payload = torch.load(path, weights_only=True)
+            payload["metadata"] = None
+            torch.save(payload, path)
+            self.assertEqual(load_checkpoint(path)[2], {})
+            payload["config"]["bogus"] = 1
+            torch.save(payload, path)
+            with self.assertRaisesRegex(ValueError, "bogus"):
+                load_checkpoint(path)
+
+    def test_failed_save_keeps_old_checkpoint(self) -> None:
+        model = ActorCriticCNN(num_actions=3)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = save_checkpoint(Path(tmp) / "m.pt", model, PPOConfig())
+            old = path.read_bytes()
+
+            def partial_write(_obj, target):
+                Path(target).write_bytes(b"partial")
+                raise OSError("disk full")
+
+            with patch("tethys.ppo.torch.save", side_effect=partial_write):
+                with self.assertRaises(OSError):
+                    save_checkpoint(path, model, PPOConfig())
+            self.assertEqual(path.read_bytes(), old)
+            self.assertEqual(list(Path(tmp).iterdir()), [path])
 
     def test_invalid_checkpoint_raises(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -357,6 +419,22 @@ class TestTrainPPOEndToEnd(unittest.TestCase):
             self.assertEqual(loaded.num_actions, 7)
             self.assertEqual(loaded_cfg, cfg)
 
+    def test_bad_update_config_fails_before_env(self) -> None:
+        for bad in ({"num_epochs": 0}, {"minibatch_size": 0}):
+            factory = MagicMock()
+            with tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises(ValueError):
+                    train_ppo(factory, PPOConfig(**bad), tmp, device="cpu")
+            factory.assert_not_called()
+
+    def test_reused_output_dir_drops_stale_best(self) -> None:
+        cfg = PPOConfig(total_timesteps=4, rollout_steps=4, num_epochs=1, minibatch_size=4)
+        with tempfile.TemporaryDirectory() as tmp:
+            stale = Path(tmp) / "best_model.pt"
+            stale.write_bytes(b"stale")
+            train_ppo(lambda: FakeDoomEnv(episode_len=100), cfg, tmp, device="cpu")
+            self.assertEqual(load_checkpoint(stale)[2]["episodes"], 0)
+
     def test_truncated_episode_bootstraps_from_terminal_obs(self) -> None:
         cfg = PPOConfig(
             total_timesteps=4,
@@ -384,7 +462,10 @@ class TestTrainPPOEndToEnd(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             with (
-                patch("tethys.ppo.ActorCriticCNN.get_value", return_value=torch.tensor([sentinel_bootstrap])),
+                patch(
+                    "tethys.ppo.ActorCriticCNN.get_value",
+                    return_value=torch.tensor([sentinel_bootstrap]),
+                ) as mock_value,
                 patch("tethys.ppo.compute_gae", side_effect=spy_gae),
             ):
                 train_ppo(env_factory, cfg, tmp, device="cpu")
@@ -395,24 +476,17 @@ class TestTrainPPOEndToEnd(unittest.TestCase):
         self.assertTrue(torch.allclose(captured["rewards"], expected_rewards, atol=1e-5))
         self.assertTrue(torch.allclose(captured["dones"], expected_dones, atol=1e-5))
         self.assertAlmostEqual(float(captured["next_done"].item()), 1.0)
+        # Terminal obs after step 2 with action 0 is filled with 64; post-reset obs is not.
+        seen = [c.args[0].unique().tolist() for c in mock_value.call_args_list]
+        self.assertEqual(seen[:2], [[64], [64]])
 
 
 class TestCLIParser(unittest.TestCase):
     def test_parses_expected_flags(self) -> None:
         parser = build_arg_parser()
         args = parser.parse_args(
-            [
-                "--game",
-                "battle1",
-                "--total-timesteps",
-                "2048",
-                "--output-dir",
-                "runs/test_ppo",
-                "--seed",
-                "7",
-                "--device",
-                "cpu",
-            ]
+            "--game battle1 --total-timesteps 2048 --output-dir runs/test_ppo "
+            "--seed 7 --device cpu".split()
         )
         self.assertEqual(args.game, "battle1")
         self.assertEqual(args.total_timesteps, 2048)

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import json
+import os
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from PIL import Image
 
@@ -14,6 +17,7 @@ from tethys.env_ppo import TethysDoomEnv
 from tethys.eval_all import (
     EpisodeRecord,
     load_upstream_results,
+    main,
     make_ppo_policy,
     run_discrete_episode,
     run_spin_and_fire_episode,
@@ -78,6 +82,68 @@ class TestEvalAll(unittest.TestCase):
             self.assertEqual(len(recs), 1)
             self.assertEqual(recs[0].score, 2.0)
             self.assertEqual(recs[0].seed, 20261730)
+
+    def test_load_upstream_results_filters_dedups_and_skips_bad(self) -> None:
+        def write(root: Path, name: str, game: str, score: float, mtime: int) -> None:
+            p = root / name / "result.json"
+            p.parent.mkdir(parents=True)
+            p.write_text(
+                json.dumps({
+                    "game": game, "episode_index": 0, "seed": 1,
+                    "agent": {"model": "m"}, "metrics": {"game": {"score": score}},
+                }),
+                encoding="utf-8",
+            )
+            os.utime(p, (mtime, mtime))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "a_new", "battle1", 7.0, 2000)
+            write(root, "b_old", "battle1", 1.0, 1000)
+            write(root, "c_other", "defend_the_center", 3.0, 1000)
+            (root / "d_bad").mkdir()
+            (root / "d_bad" / "result.json").write_text("{not json", encoding="utf-8")
+            err = io.StringIO()
+            with redirect_stderr(err):
+                recs = load_upstream_results(root, "m", games=["battle1"])
+            self.assertEqual([(r.game, r.score) for r in recs], [("battle1", 7.0)])
+            self.assertIn("d_bad", err.getvalue())
+
+    def test_make_ppo_policy_rejects_action_count_mismatch(self) -> None:
+        from tethys.ppo import ActorCriticCNN
+
+        with self.assertRaises(ValueError):
+            make_ppo_policy(ActorCriticCNN(num_actions=5), expected_num_actions=9)
+
+    def test_spin_and_fire_rejects_non_positive_max_steps(self) -> None:
+        with self.assertRaises(ValueError):
+            run_spin_and_fire_episode("defend_the_center", 0, max_steps=0, _backend=MagicMock())
+
+    def test_main_reuses_spin_backend_and_warns_on_no_match(self) -> None:
+        fake = MagicMock()
+        fake.reset.return_value = Image.new("RGB", (640, 480))
+        fake.observe.return_value = Image.new("RGB", (640, 480))
+        fake.step.return_value = {
+            "reward": 0.0, "total_reward": 0.0, "attack_tics": 0, "tics_elapsed": 6, "done": True,
+        }
+        fake.done = False
+        fake.episode_score.return_value = 0.0
+        out, err = io.StringIO(), io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            with (
+                patch(
+                    "tethys.eval_all.TethysDoomEnv",
+                    side_effect=lambda **kw: TethysDoomEnv(**kw, _backend=fake),
+                ),
+                patch("tethys.eval_all._make_spin_backend", return_value=fake) as make_spin,
+                redirect_stdout(out),
+                redirect_stderr(err),
+            ):
+                main(["--games", "battle1", "--episodes", "2", "--gamescaling-runs", tmp])
+        make_spin.assert_called_once_with("battle1")
+        fake.close.assert_called()
+        self.assertIn("gamescaling_08b_q4_h5_e5", err.getvalue())
+        self.assertIn("--gamescaling-label", err.getvalue())
 
     def test_summarize_table_formats_markdown(self) -> None:
         md = summarize_table(

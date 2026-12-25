@@ -7,9 +7,10 @@ and NumPy. ``TethysDoomEnv`` is imported lazily inside ``main()``.
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 import json
 import math
+import os
 from pathlib import Path
 import random
 import time
@@ -198,6 +199,14 @@ def ppo_update(
         raise ValueError("Cannot run ppo_update on an empty batch")
     if cfg.num_epochs <= 0 or cfg.minibatch_size <= 0:
         raise ValueError("num_epochs and minibatch_size must be positive")
+    for name, t in (
+        ("actions", actions),
+        ("old_log_probs", old_log_probs),
+        ("returns", returns),
+        ("advantages", advantages),
+    ):
+        if tuple(t.shape) != (batch_size,):
+            raise ValueError(f"{name} must have shape ({batch_size},), got {tuple(t.shape)}")
 
     actions_l = actions.to(torch.long)
     old_lp_f = old_log_probs.to(torch.float32)
@@ -259,7 +268,12 @@ def save_checkpoint(
         "config": asdict(cfg),
         "metadata": dict(metadata) if metadata is not None else {},
     }
-    torch.save(payload, ckpt_path)
+    tmp_path = ckpt_path.with_name(ckpt_path.name + ".tmp")
+    try:
+        torch.save(payload, tmp_path)
+        os.replace(tmp_path, ckpt_path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
     return ckpt_path
 
 
@@ -278,11 +292,14 @@ def load_checkpoint(
     if not isinstance(payload["config"], dict):
         raise ValueError("Checkpoint config must be a dict")
 
+    unknown = set(payload["config"]) - {f.name for f in fields(PPOConfig)}
+    if unknown:
+        raise ValueError(f"Checkpoint at {ckpt_path} has unknown config keys: {sorted(unknown)}")
     cfg = PPOConfig(**payload["config"])
     model = ActorCriticCNN(int(payload["num_actions"]), int(payload["in_channels"])).to(device)
     model.load_state_dict(payload["state_dict"])
     model.eval()
-    return model, cfg, dict(payload.get("metadata", {}))
+    return model, cfg, dict(payload.get("metadata") or {})
 
 
 def train_ppo(
@@ -300,6 +317,8 @@ def train_ppo(
     """
     if cfg.rollout_steps <= 0 or cfg.total_timesteps < cfg.rollout_steps:
         raise ValueError("Require rollout_steps > 0 and total_timesteps >= rollout_steps")
+    if cfg.num_epochs <= 0 or cfg.minibatch_size <= 0:
+        raise ValueError("num_epochs and minibatch_size must be positive")
 
     torch_device = resolve_device(device)
     _set_seed(cfg.seed)
@@ -401,7 +420,8 @@ def train_ppo(
             "best_score": best_score if math.isfinite(best_score) else None,
         }
         save_checkpoint(final_path, model, cfg, metadata=final_meta)
-        if not best_path.exists():
+        # No best from this run: overwrite whatever an earlier run left in output_dir.
+        if not math.isfinite(best_score):
             save_checkpoint(best_path, model, cfg, metadata=final_meta)
         return {
             "final_checkpoint": str(final_path), "best_checkpoint": str(best_path),

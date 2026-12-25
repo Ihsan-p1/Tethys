@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 from PIL import Image
@@ -11,6 +12,7 @@ from PIL import Image
 from tethys.actions import (
     DISCRETE_ACTIONS,
     action_to_chunk,
+    build_chunk,
     spin_and_fire_action,
 )
 from tethys.env_ppo import (
@@ -34,6 +36,22 @@ class TestActions(unittest.TestCase):
             action_to_chunk(-1)
         with self.assertRaises(ValueError):
             action_to_chunk(len(DISCRETE_ACTIONS))
+
+    def test_action_index_types(self) -> None:
+        self.assertEqual(action_to_chunk(np.int64(3)).steps, action_to_chunk(3).steps)
+        for bad in (True, 3.0, np.float64(3.0)):
+            with self.assertRaises(ValueError):
+                action_to_chunk(bad)
+
+    def test_build_chunk_rejects_bad_mouse(self) -> None:
+        for bad in ((1.0, 2.0), (float("nan"), 0.0, 0.0), (0.0, float("inf"), 0.0)):
+            with self.assertRaises(ValueError):
+                build_chunk(bad, ())
+
+    def test_missing_upstream_raises_file_not_found(self) -> None:
+        with patch.dict(os.environ, {"GAMESCALING_ROOT": "no-such-dir"}):
+            with self.assertRaisesRegex(FileNotFoundError, "GAMESCALING_ROOT.*upstream/"):
+                action_to_chunk(0)
 
     def test_spin_and_fire_turns_and_attacks(self) -> None:
         chunk = spin_and_fire_action()
@@ -94,6 +112,35 @@ class TestEnvWrapperWithMockBackend(unittest.TestCase):
         self.assertEqual(step_info["steps"], 1)
         self.assertAlmostEqual(step_info["score"], 1.0)
         env.close()
+
+    def test_non_square_frame_size_is_height_width(self) -> None:
+        fake_backend = MagicMock()
+        fake_backend.reset.return_value = Image.new("RGB", (640, 480))
+        env = TethysDoomEnv(frame_size=(64, 84), _backend=fake_backend)
+        obs, _ = env.reset(seed=1)
+        self.assertEqual(obs.shape, (4, 64, 84))
+
+    def test_non_positive_max_steps_raises(self) -> None:
+        for bad in (0, -1):
+            with self.assertRaises(ValueError):
+                TethysDoomEnv(max_steps=bad, _backend=MagicMock())
+
+    def test_step_rejects_bool_and_float_accepts_np_int(self) -> None:
+        fake_backend = MagicMock()
+        fake_backend.reset.return_value = Image.new("RGB", (640, 480))
+        fake_backend.observe.return_value = Image.new("RGB", (640, 480))
+        fake_backend.step.return_value = {
+            "reward": 0.0, "total_reward": 0.0, "attack_tics": 0, "tics_elapsed": 6, "done": False,
+        }
+        fake_backend.episode_score.return_value = 0.0
+        env = TethysDoomEnv(_backend=fake_backend)
+        env.reset(seed=1)
+        for bad in (True, 3.9):
+            with self.assertRaises(ValueError):
+                env.step(bad)
+        fake_backend.step.assert_not_called()
+        env.step(np.int64(3))
+        fake_backend.step.assert_called_once()
 
     def test_truncates_at_max_steps(self) -> None:
         fake_backend = MagicMock()

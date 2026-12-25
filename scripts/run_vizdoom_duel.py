@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
+import socket
 import subprocess
 import sys
 import time
@@ -13,28 +16,45 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
 VENV_PY = ROOT / ".venv" / "Scripts" / "python.exe"
-BENCH_PY = ROOT / "upstream" / "evaluation" / "bench_eval" / "vizdoom" / "scripts" / "run_benchmark.py"
+UPSTREAM = Path(os.environ.get("GAMESCALING_ROOT") or ROOT / "upstream").resolve()
+BENCH_PY = UPSTREAM / "evaluation" / "bench_eval" / "vizdoom" / "scripts" / "run_benchmark.py"
 OUT_ROOT = ROOT / "runs" / "smoke_50"
 UNITS = ["battle1:0", "defend_the_center:0"]
 MAX_STEPS = 50
 
 
 def query_vram() -> str:
-    r = subprocess.run(
-        ["nvidia-smi", "--query-gpu=memory.used,memory.free,memory.total", "--format=csv,noheader"],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.used,memory.free,memory.total", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        return "nvidia-smi unavailable"
     return r.stdout.strip()
 
 
-def wait_for_health(url: str, timeout_s: float = 90.0) -> bool:
+def preflight(files: list[Path], port: int) -> None:
+    """Fail before launch on a missing file or a port another process already serves."""
+    for p in files:
+        if not p.exists():
+            raise FileNotFoundError(f"Missing server binary or model file: {p}")
+    with socket.socket() as s:
+        s.settimeout(1.0)
+        if s.connect_ex(("127.0.0.1", port)) == 0:
+            raise RuntimeError(f"Port {port} is already in use; stop the server listening on it first")
+
+
+def wait_for_health(url: str, proc: subprocess.Popen, timeout_s: float = 90.0) -> bool:
     deadline = time.time() + timeout_s
     while time.time() < deadline:
+        if proc.poll() is not None:
+            return False
         try:
             with urllib.request.urlopen(url, timeout=3) as r:
                 if r.status == 200:
-                    return True
+                    return proc.poll() is None
         except Exception:
             pass
         time.sleep(0.5)
@@ -67,6 +87,7 @@ def summarize_results(tag: str) -> list[dict]:
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__).parse_args()
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
 
     print("=== 1. Running Random Baseline (CPU, no LLM) ===", flush=True)
@@ -102,11 +123,12 @@ def main() -> int:
         "--reasoning-format", "none",
         "--jinja",
     ]
+    preflight([server_exe, Path(cmd[2]), Path(cmd[4])], 8000)
     log_f = log_path.open("w", encoding="utf-8", errors="replace")
     proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, cwd=str(server_exe.parent))
     try:
-        if not wait_for_health("http://127.0.0.1:8000/health"):
-            print("ERROR: llama-server not healthy", flush=True)
+        if not wait_for_health("http://127.0.0.1:8000/health", proc):
+            print(f"ERROR: llama-server not healthy; inspect {log_path}", flush=True)
             return 1
         print("Server healthy! VRAM (used, free, total):", query_vram(), flush=True)
 
@@ -150,7 +172,7 @@ def main() -> int:
     print("\n=== SUMMARY TABLE ===", flush=True)
     all_rows = summarize_results("random_baseline") + summarize_results("gamescaling_08b_q4")
     print(json.dumps(all_rows, indent=2))
-    return 0
+    return 1 if r_rand.returncode or r_gs.returncode else 0
 
 
 if __name__ == "__main__":

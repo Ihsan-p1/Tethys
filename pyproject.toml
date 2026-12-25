@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "Consumer-GPU llama.cpp serving, KV-cache ablation, and paired PPO vs VLM evaluation on GameScaling ViZDoom."
 readme = "README.md"
 requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Ihsan-p1" }]
 dependencies = [
     "numpy>=2.0",
     "pillow>=10.0",
@@ -16,6 +18,10 @@ dependencies = [
     "vizdoom>=1.2.4",
     "torch>=2.5",
 ]
+
+[project.urls]
+Repository = "https://github.com/Ihsan-p1/Tethys"
+"Upstream PR" = "https://github.com/THUSI-Lab/GameScaling/pull/10"
 
 [tool.setuptools.packages.find]
 where = ["src"]

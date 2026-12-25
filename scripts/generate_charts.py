@@ -29,6 +29,7 @@ def build_kv_ablation_svg() -> str:
     baseline = next(r["steady_mean_ms"] for r in rows if r["label"] == "h5_evict1")
     all_parsed = all(r["unparsed"] == 0 for r in rows)
     steps_n = rows[0]["steps"]
+    headline = baseline / next(r["steady_mean_ms"] for r in rows if r["label"] == "h5_evict5")
 
     meta = {
         "h5_evict1": ("history=5, evict=1 (upstream default)", "#64748b", "32,225 tok / 5 steps (server log)"),
@@ -46,9 +47,9 @@ def build_kv_ablation_svg() -> str:
     lines = _svg_header(w, h, "KV-cache chunked eviction latency ablation on RTX 3050 6 GB")
     lines += [
         f'  <text x="28" y="38" font-family="{FONT}" font-size="18" font-weight="700" fill="#0f172a">'
-        "Chunked KV-cache eviction cuts steady-state latency by 3.16x</text>",
+        f"Chunked KV-cache eviction cuts steady-state latency by {headline:.2f}x</text>",
         f'  <text x="28" y="60" font-family="{FONT}" font-size="12.5" fill="#475569">'
-        f"Steady-state mean (steps 6-{steps_n}, 1 run/config) | defend_the_center:0 | "
+        f"Steady-state mean (steps &gt; history, 1 run of {steps_n} steps/config) | defend_the_center:0 | "
         f"RTX 3050 6 GB | GameScaling-0.8B-S3 Q4_K_M | {parsed_note}</text>",
     ]
 
@@ -120,15 +121,16 @@ def build_paired_eval_svg() -> str:
 
     defend = _aggregate(defend_recs, "defend_the_center")
     battle1 = _aggregate(battle_recs, "battle1")
+    full_recs = json.loads((RESULTS / "full_350_paired_eval.json").read_text(encoding="utf-8"))
     vlm_total_steps = sum(
-        int(r["steps"]) for r in battle_recs if r["agent"] == "gamescaling_08b_q4_h5_e5"
+        int(r["steps"]) for r in full_recs if r["agent"] == "gamescaling_08b_q4_h5_e5"
     )
     vlm_b1 = battle1["gamescaling_08b_q4_h5_e5"]
 
     ppo_b1 = battle1["ppo"]
 
     w, h = 860, 462
-    # Shared x-axis scale across both panels (0..9 kills -> 171 px, 19.0 px/kill)
+    # Shared x-axis scale across both panels (score 0..9 -> 171 px, 19.0 px/point)
     max_score = 9.0
     shared_bar_w = 171.0
 
@@ -137,7 +139,7 @@ def build_paired_eval_svg() -> str:
     )
     lines += [
         f'  <text x="28" y="38" font-family="{FONT}" font-size="18" font-weight="700" fill="#0f172a">'
-        "Paired ViZDoom evaluation on identical upstream seeds (shared 0-9 kill scale)</text>",
+        "Paired ViZDoom evaluation on identical upstream seeds (shared 0-9 score scale)</text>",
         f'  <text x="28" y="60" font-family="{FONT}" font-size="12.5" fill="#475569">'
         "Time-paused pdq protocol (capped at 350 steps, 3 episodes/map) | RTX 3050 6 GB Laptop</text>",
     ]
@@ -150,7 +152,7 @@ def build_paired_eval_svg() -> str:
         f'  <text x="40" y="104" font-family="{FONT}" font-size="14" font-weight="700" fill="#0f172a">'
         "defend_the_center (4 agents)</text>",
         f'  <text x="40" y="122" font-family="{FONT}" font-size="11.5" fill="#64748b">'
-        "Seeds: 20261730, 20269649, 20277568 (mean kills)</text>",
+        "Seeds: 20261730, 20269649, 20277568 (score = kills - 1 on death)</text>",
     ]
     for tick in (0, 3, 6, 9):
         tx = l_bar_x + (tick / max_score) * shared_bar_w
@@ -194,7 +196,7 @@ def build_paired_eval_svg() -> str:
         f'  <text x="452" y="104" font-family="{FONT}" font-size="14" font-weight="700" fill="#0f172a">'
         "battle1 (4 agents)</text>",
         f'  <text x="452" y="122" font-family="{FONT}" font-size="11.5" fill="#64748b">'
-        "Seeds: 20261052, 20268971, 20276890 (mean kills)</text>",
+        "Seeds: 20261052, 20268971, 20276890 (score = killcount)</text>",
     ]
     for tick in (0, 3, 6, 9):
         tx = r_bar_x + (tick / max_score) * shared_bar_w
@@ -232,13 +234,14 @@ def build_paired_eval_svg() -> str:
     lines += [
         '  <rect x="24" y="380" width="812" height="46" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>',
         f'  <text x="40" y="399" font-family="{FONT}" font-size="11.5" fill="#1e40af">'
-        f'battle1, GameScaling-0.8B: survived {vlm_b1["steps"]:.1f} steps/ep but attacked on only '
+        f'battle1, GameScaling-0.8B: survived {vlm_b1["steps"]:.1f} steps/ep, attacked '
         f'{vlm_b1["attack_steps"]:.1f} step/ep ({vlm_b1["score"]:.2f} kills).</text>',
         f'  <text x="40" y="416" font-family="{FONT}" font-size="11.5" fill="#1e40af">'
-        f'battle1, PPO: training 10-episode return peaked at {ppo_peak:.1f} (sampled actions); greedy '
-        f'eval scored {ppo_b1["score"]:.2f} kills, attacking on every step.</text>',
+        "Greedy PPO argmax collapsed to 1 action on both maps: "
+        f'turn_left_fire on defend ({defend["ppo"]["score"]:.2f}), '
+        f'strafe_left_fire on battle1 ({ppo_b1["score"]:.2f}; {ppo_peak:.1f} sampled peak).</text>',
         f'  <text x="28" y="446" font-family="{FONT}" font-size="11.5" fill="#64748b">'
-        f"Source: results/defend_4agents_paired_eval.json &amp; results/battle1_4agents_paired_eval.json | {vlm_total_steps:,} VLM steps across 6 episodes</text>",
+        f"Source: results/defend_4agents_paired_eval.json &amp; results/battle1_4agents_paired_eval.json | {vlm_total_steps:,} VLM steps (full_350 file)</text>",
         "</svg>\n",
     ]
     return "\n".join(lines)

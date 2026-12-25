@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import socket
 import statistics
 import subprocess
 import sys
@@ -15,7 +17,8 @@ from typing import Any
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
-UPSTREAM_VZD = ROOT / "upstream" / "evaluation" / "bench_eval" / "vizdoom"
+UPSTREAM = Path(os.environ.get("GAMESCALING_ROOT") or ROOT / "upstream").resolve()
+UPSTREAM_VZD = UPSTREAM / "evaluation" / "bench_eval" / "vizdoom"
 if str(UPSTREAM_VZD) not in sys.path:
     sys.path.insert(0, str(UPSTREAM_VZD))
 
@@ -28,21 +31,37 @@ from vizdoom_arena.runner import episode_seed  # noqa: E402
 
 
 def query_vram() -> str:
-    r = subprocess.run(
-        ["nvidia-smi", "--query-gpu=memory.used,memory.free,memory.total", "--format=csv,noheader"],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.used,memory.free,memory.total", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        return "nvidia-smi unavailable"
     return r.stdout.strip()
 
 
-def wait_for_health(url: str, timeout_s: float = 90.0) -> bool:
+def preflight(files: list[Path], port: int) -> None:
+    """Fail before launch on a missing file or a port another process already serves."""
+    for p in files:
+        if not p.exists():
+            raise FileNotFoundError(f"Missing server binary or model file: {p}")
+    with socket.socket() as s:
+        s.settimeout(1.0)
+        if s.connect_ex(("127.0.0.1", port)) == 0:
+            raise RuntimeError(f"Port {port} is already in use; stop the server listening on it first")
+
+
+def wait_for_health(url: str, proc: subprocess.Popen, timeout_s: float = 90.0) -> bool:
     deadline = time.time() + timeout_s
     while time.time() < deadline:
+        if proc.poll() is not None:
+            return False
         try:
             with urllib.request.urlopen(url, timeout=3) as r:
                 if r.status == 200:
-                    return True
+                    return proc.poll() is None
         except Exception:
             pass
         time.sleep(0.5)
@@ -228,9 +247,10 @@ def start_llama_server(log_path: Path, port: int = 8000) -> tuple[subprocess.Pop
         "--reasoning-format", "none",
         "--jinja",
     ]
+    preflight([server_exe, Path(cmd[2]), Path(cmd[4])], port)
     log_f = log_path.open("w", encoding="utf-8", errors="replace")
     proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, cwd=str(server_exe.parent))
-    if not wait_for_health(f"http://127.0.0.1:{port}/health"):
+    if not wait_for_health(f"http://127.0.0.1:{port}/health", proc):
         proc.terminate()
         log_f.close()
         raise RuntimeError(f"llama-server failed health check; inspect {log_path}")
@@ -248,12 +268,19 @@ def stop_llama_server(proc: subprocess.Popen, log_f: Any) -> None:
     time.sleep(1.0)
 
 
+def parse_unit(value: str) -> tuple[str, int]:
+    game, sep, ep = value.partition(":")
+    if not (game and sep and ep.isdecimal()):
+        raise argparse.ArgumentTypeError(f"expected map:ep with an integer ep, got {value!r}")
+    return game, int(ep)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["ablation", "full"], required=True)
     ap.add_argument("--ablation-steps", type=int, default=25)
     ap.add_argument("--full-maps", nargs="+", default=["defend_the_center", "battle1"])
-    ap.add_argument("--units", nargs="+", default=None, help="Explicit map:ep list, e.g. battle1:0 defend_the_center:1")
+    ap.add_argument("--units", nargs="+", type=parse_unit, default=None, help="Explicit map:ep list, e.g. battle1:0 defend_the_center:1")
     ap.add_argument("--full-steps", type=int, default=350)
     ap.add_argument("--history-len", type=int, default=5)
     ap.add_argument("--evict-chunk", type=int, default=5)
@@ -314,7 +341,7 @@ def main() -> int:
             out_root = ROOT / "runs" / "full_350"
             tag = f"gamescaling_08b_q4_h{args.history_len}_e{args.evict_chunk}"
             if args.units:
-                unit_pairs = [(u.split(":")[0], int(u.split(":")[1])) for u in args.units]
+                unit_pairs = args.units
             else:
                 unit_pairs = [(g, 0) for g in args.full_maps]
             results = []
